@@ -1,0 +1,25 @@
+volumes:
+  student-db-vol:
+services:
+  db:
+    image: mysql:8
+    container_name: my-sql
+    environment:
+      MYSQL_ROOT_PASSWORD: manager
+    volumes:
+      - student-db-vol:/var/lib/mysql
+      - ./server/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+  api:
+    build: server
+    container_name: mern-server
+    depends_on:
+      - db
+    ports:
+      - 5000:5000
+  client:
+    build: client
+    container_name: mern-client
+    depends_on:
+      - api
+    ports:
+      - 5173:80
